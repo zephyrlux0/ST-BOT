@@ -68,6 +68,8 @@ function getAgentConfig() {
   const cfg = global.GoatBot?.config?.stai || {};
   const merged = { ...DEFAULT_CONFIG, ...cfg };
   // Ajout de "completions" dans la boucle
+  merged.stfree.accountId = process.env.STFREE_ACCOUNT_ID || merged.stfree.accountId || "";
+  merged.stfree.apiToken = process.env.STFREE_API_TOKEN || merged.stfree.apiToken || "";
   for (const provider of ["openrouter", "groq", "stfree", "completions"]) {
     merged[provider] = { ...(DEFAULT_CONFIG[provider] || {}), ...(cfg[provider] || {}) };
   }
@@ -744,7 +746,7 @@ class STAgent {
     const accountId = pc.accountId;
     const apiToken = pc.apiToken;
     if (!accountId || !apiToken) {
-      throw new Error("StFree provider: accountId and apiToken required. Set config.stai.stfree.accountId and config.stai.stfree.apiToken.");
+      throw new Error("StFree provider: accountId and apiToken required. Set STFREE_ACCOUNT_ID and STFREE_API_TOKEN in the hosting environment.");
     }
     const model = options.model || pc.model || "@cf/openai/gpt-oss-120b";
     const input = messages.map(m => ({
