@@ -64,6 +64,10 @@ Set these variables in your hosting provider's private environment settings:
 | `FB_2FA_SECRET` | Optional 2FA secret for unattended login |
 | `DASHBOARD_PASSWORD` | Required password to access the web dashboard |
 | `DASHBOARD_SESSION_SECRET` | Long random secret used to sign dashboard sessions |
+| `STFREE_ACCOUNT_ID` | Cloudflare account ID for the STFree AI provider |
+| `STFREE_API_TOKEN` | Cloudflare API token for the STFree AI provider |
+| `SOCKET_VERIFY_TOKEN` | Secret used to authenticate Socket.IO uptime clients |
+| `WEATHER_API_KEY` | AccuWeather API key for the weather command |
 
 The existing ST-FCA login flow is retained. If Facebook credentials are not supplied through environment variables, the bot will request them interactively where the hosting environment supports input. The local `account.txt` and `account.txt2` session files are generated at runtime and must remain untracked.
 
