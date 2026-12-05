@@ -682,6 +682,7 @@ class STAgent {
     const apiKey = pc.apiKey || this.config.apiKey || process.env.OPENROUTER_API_KEY;
     if (!apiKey) throw new Error("OpenRouter API key missing. Set config.stai.openrouter.apiKey or OPENROUTER_API_KEY.");
 
+    this.lastOpenRouterReasoningDetails = undefined;
     const response = await axios.post(
       "https://openrouter.ai/api/v1/chat/completions",
       {
