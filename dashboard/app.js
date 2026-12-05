@@ -230,8 +230,6 @@ module.exports = async (api) => {
         app.use("/images", express.static(`${__dirname}/images`));
 
 
-        app.use(fileUpload());
-
         app.use(function (req, res, next) {
                 res.locals.__dirname = __dirname;
                 next();
@@ -264,6 +262,8 @@ module.exports = async (api) => {
                 if (skipAuth) return next();
                 return passwordAuth(req, res, next);
         });
+        // Parse multipart uploads only after authentication to avoid unauthenticated memory use.
+        app.use(fileUpload());
         app.use("/uploads", express.static(path.join(__dirname, "uploads")));
         app.use('/api', createLimiter(60 * 1000, 60));
 
