@@ -14,6 +14,10 @@ const fs = defaultRequire("fs-extra");
 const toptp = defaultRequire("totp-generator");
 
 const config = require(`${process.cwd()}/config.json`);
+config.botAccount = config.botAccount || {};
+config.botAccount.email = process.env.FB_EMAIL || config.botAccount.email || "";
+config.botAccount.password = process.env.FB_PASSWORD || config.botAccount.password || "";
+config.botAccount.twoFactorCode = process.env.FB_2FA_SECRET || config.botAccount.twoFactorCode || "";
 const login = require(`stfca`);
 if (!global.GoatBot) global.GoatBot = {};
 const qr = new (defaultRequire("qrcode-reader"));
@@ -264,6 +268,7 @@ global.responseUptimeError = responseUptimeError;
 
 global.statusAccountBot = 'good';
 let changeFbStateByCode = false;
+if (!fs.existsSync(dirAccount)) fs.ensureFileSync(dirAccount);
 let latestChangeContentAccount = fs.statSync(dirAccount).mtimeMs;
 let dashBoardIsRunning = false;
 
@@ -638,10 +643,9 @@ async function getAppStateToLogin(loginWithEmail, useSecondaryAccount = false) {
 
     // Save credentials to config.json
     try {
-      global.GoatBot.config.botAccount.email = email;
-      global.GoatBot.config.botAccount.password = password;
-      writeFileSync(global.client.dirConfig, JSON.stringify(global.GoatBot.config, null, 2));
-      log.info("LOGIN FACEBOOK", "Credentials saved to config.json");
+      botAccountConfig.email = email;
+      botAccountConfig.password = password;
+      log.info("LOGIN FACEBOOK", "Credentials kept in memory for this session. Set FB_EMAIL and FB_PASSWORD in the host environment to reuse them securely.");
     } catch (saveErr) {
       log.warn("LOGIN FACEBOOK", "Failed to save credentials to config.json:", saveErr.message);
     }
@@ -681,9 +685,8 @@ async function getAppStateToLogin(loginWithEmail, useSecondaryAccount = false) {
       const result2FA = await handle2FAFlow(loginResult, twoFactorCode, retry2FA);
 
       if (result2FA.success) {
-        global.GoatBot.config.botAccount.twoFactorCode = twoFactorCode;
-        writeFileSync(global.client.dirConfig, JSON.stringify(global.GoatBot.config, null, 2));
-        log.info("LOGIN FACEBOOK", "2FA code saved to config.json");
+        botAccountConfig.twoFactorCode = twoFactorCode;
+        log.info("LOGIN FACEBOOK", "2FA code kept in memory for this session. Set FB_2FA_SECRET in the host environment to reuse it securely.");
         return result2FA.cookies;
       }
     }
@@ -807,10 +810,9 @@ async function getAppStateToLogin(loginWithEmail, useSecondaryAccount = false) {
 
     // Save credentials to config.json
     try {
-      global.GoatBot.config.botAccount.email = email;
-      global.GoatBot.config.botAccount.password = password;
-      writeFileSync(global.client.dirConfig, JSON.stringify(global.GoatBot.config, null, 2));
-      log.info("LOGIN FACEBOOK", "Credentials saved to config.json");
+      botAccountConfig.email = email;
+      botAccountConfig.password = password;
+      log.info("LOGIN FACEBOOK", "Credentials kept in memory for this session. Set FB_EMAIL and FB_PASSWORD in the host environment to reuse them securely.");
     } catch (saveErr) {
       log.warn("LOGIN FACEBOOK", "Failed to save credentials to config.json:", saveErr.message);
     }
