@@ -67,12 +67,27 @@ const DEFAULT_CONFIG = {
 function getAgentConfig() {
   const cfg = global.GoatBot?.config?.stai || {};
   const merged = { ...DEFAULT_CONFIG, ...cfg };
-  // Ajout de "completions" dans la boucle
-  merged.stfree.accountId = process.env.STFREE_ACCOUNT_ID || merged.stfree.accountId || "";
-  merged.stfree.apiToken = process.env.STFREE_API_TOKEN || merged.stfree.apiToken || "";
+
+  // Merge provider defaults first, then user config, then environment secrets.
+  // Environment variables take precedence and are never written back to config.json.
   for (const provider of ["openrouter", "groq", "stfree", "completions"]) {
-    merged[provider] = { ...(DEFAULT_CONFIG[provider] || {}), ...(cfg[provider] || {}) };
+    merged[provider] = {
+      ...(DEFAULT_CONFIG[provider] || {}),
+      ...(cfg[provider] || {})
+    };
   }
+
+  merged.openrouter.apiKey =
+    process.env.OPENROUTER_API_KEY || merged.openrouter.apiKey || merged.apiKey || "";
+  merged.groq.apiKey =
+    process.env.GROQ_API_KEY || merged.groq.apiKey || "";
+  merged.completions.apiKey =
+    process.env.COMPLETIONS_API_KEY || merged.completions.apiKey || "";
+  merged.stfree.accountId =
+    process.env.STFREE_ACCOUNT_ID || merged.stfree.accountId || "";
+  merged.stfree.apiToken =
+    process.env.STFREE_API_TOKEN || merged.stfree.apiToken || "";
+
   return merged;
 }
 
