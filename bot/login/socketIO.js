@@ -25,7 +25,8 @@ module.exports = async (server) => {
 	}
 
 	io.on("connection", (socket) => {
-		if (socket.handshake.query.verifyToken != verifyToken) {
+		const suppliedToken = socket.handshake.auth?.verifyToken || socket.handshake.query.verifyToken;
+		if (suppliedToken !== verifyToken) {
 			io.to(socket.id).emit(channelName, {
 				status: "error",
 				message: "Token is invalid"
