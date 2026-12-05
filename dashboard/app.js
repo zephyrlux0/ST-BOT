@@ -250,6 +250,7 @@ module.exports = async (api) => {
         });
 
 
+        app.use('/login', createLimiter(15 * 60 * 1000, 10));
         const passwordAuth = require("./middleware/passwordAuth")(config);
 
         // Keep only non-sensitive health/status and static assets public.
