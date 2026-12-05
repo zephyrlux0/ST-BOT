@@ -503,6 +503,12 @@ The most advanced AI command with code generation and bug fixing capabilities!
 - 🔧 Auto-formatting and optimization
 - 📝 Documentation generation
 
+### OpenRouter reasoning mode
+
+STAI can use DeepSeek V4.1 Flash through OpenRouter with reasoning enabled. The default OpenRouter model is `deepseek/deepseek-v4.1-flash-1017`. Set `OPENROUTER_API_KEY` in the hosting environment, then switch STAI to OpenRouter with `!stai -provider openrouter`.
+
+OpenRouter responses are requested without streaming so STAI can preserve the provider's opaque `reasoning_details` unchanged in the assistant message. These details are carried through tool rounds and reply history when continuing a conversation. Set `config.stai.openrouter.reasoningEnabled` to `false` to disable reasoning. Reasoning payloads are not displayed to chat users.
+
 ### Usage
 
 ```bash
