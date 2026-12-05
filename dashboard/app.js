@@ -256,9 +256,7 @@ module.exports = async (api) => {
         // Keep only non-sensitive health/status and static assets public.
         // Every dashboard API and uploaded file requires an authenticated session.
         app.use((req, res, next) => {
-                const skipAuth = req.path.startsWith('/stats') ||
-                        req.path.startsWith('/system-info') ||
-                        req.path.startsWith('/uptime') ||
+                const skipAuth = req.path.startsWith('/uptime') ||
                         req.path.startsWith('/css/') ||
                         req.path.startsWith('/js/') ||
                         req.path.startsWith('/images/');
