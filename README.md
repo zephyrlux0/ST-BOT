@@ -66,6 +66,9 @@ Set these variables in your hosting provider's private environment settings:
 | `DASHBOARD_SESSION_SECRET` | Long random secret used to sign dashboard sessions |
 | `STFREE_ACCOUNT_ID` | Cloudflare account ID for the STFree AI provider |
 | `STFREE_API_TOKEN` | Cloudflare API token for the STFree AI provider |
+| `OPENROUTER_API_KEY` | Optional OpenRouter key for STAgent |
+| `GROQ_API_KEY` | Optional Groq key for STAgent |
+| `COMPLETIONS_API_KEY` | Optional Completions.me key for STAgent |
 | `SOCKET_VERIFY_TOKEN` | Secret used to authenticate Socket.IO uptime clients |
 | `WEATHER_API_KEY` | AccuWeather API key for the weather command |
 
