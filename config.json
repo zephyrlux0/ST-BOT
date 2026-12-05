@@ -232,13 +232,13 @@
     "provider": "stfree",
     "openrouter": {
       "apiKey": "",
-      "model": "google/gemini-2.5-flash",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
       "siteUrl": "https://github.com/sheikhtamimlover/ST-BOT",
       "title": "STAI",
       "temperature": 0.45,
       "maxTokens": 4000,
-      "reasoningEffort": "medium",
-      "notes": "OpenRouter provider — get API key at openrouter.ai. Model can be any OpenRouter model ID, e.g. google/gemini-2.5-flash, openai/gpt-oss-120b, anthropic/claude-3.5-sonnet, etc."
+      "reasoningEnabled": true,
+      "notes": "OpenRouter provider — get API key at openrouter.ai. Default model: deepseek/deepseek-v4.1-flash-1017. Reasoning is enabled and reasoning_details are preserved across STAI tool rounds and reply history. Set reasoningEnabled to false to disable it."
     },
     "groq": {
       "apiKey": "",
