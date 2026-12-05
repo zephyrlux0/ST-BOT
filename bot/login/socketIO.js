@@ -8,7 +8,8 @@ const { log, getText } = global.utils;
 const { config } = global.GoatBot;
 
 module.exports = async (server) => {
-	const { channelName, verifyToken } = config.serverUptime.socket;
+	const { channelName } = config.serverUptime.socket;
+	const verifyToken = process.env.SOCKET_VERIFY_TOKEN || config.serverUptime.socket.verifyToken;
 	let io;
 
 	try {
@@ -24,7 +25,8 @@ module.exports = async (server) => {
 	}
 
 	io.on("connection", (socket) => {
-		if (socket.handshake.query.verifyToken != verifyToken) {
+		const suppliedToken = socket.handshake.auth?.verifyToken || socket.handshake.query.verifyToken;
+		if (suppliedToken !== verifyToken) {
 			io.to(socket.id).emit(channelName, {
 				status: "error",
 				message: "Token is invalid"

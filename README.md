@@ -51,6 +51,33 @@
 
 ---
 
+## 🔐 Secure Environment Configuration
+
+Do not commit Facebook credentials, session cookies, or dashboard passwords to GitHub.
+
+Set these variables in your hosting provider's private environment settings:
+
+| Variable | Purpose |
+| --- | --- |
+| `FB_EMAIL` | Facebook account email or phone number |
+| `FB_PASSWORD` | Facebook account password |
+| `FB_2FA_SECRET` | Optional 2FA secret for unattended login |
+| `DASHBOARD_PASSWORD` | Required password to access the web dashboard |
+| `DASHBOARD_SESSION_SECRET` | Long random secret used to sign dashboard sessions |
+| `STFREE_ACCOUNT_ID` | Cloudflare account ID for the STFree AI provider |
+| `STFREE_API_TOKEN` | Cloudflare API token for the STFree AI provider |
+| `OPENROUTER_API_KEY` | Optional OpenRouter key for STAgent |
+| `GROQ_API_KEY` | Optional Groq key for STAgent |
+| `COMPLETIONS_API_KEY` | Optional Completions.me key for STAgent |
+| `SOCKET_VERIFY_TOKEN` | Secret used to authenticate Socket.IO uptime clients |
+| `WEATHER_API_KEY` | AccuWeather API key for the weather command |
+
+The existing ST-FCA login flow is retained. If Facebook credentials are not supplied through environment variables, the bot will request them interactively where the hosting environment supports input. The local `account.txt` and `account.txt2` session files are generated at runtime and must remain untracked.
+
+The dashboard is locked until `DASHBOARD_PASSWORD` is configured. Use a long, unique password and a separate random value for `DASHBOARD_SESSION_SECRET`.
+
+---
+
 ## 🚀 Features
 
 - **Modular Command System** - Easy to add/remove commands

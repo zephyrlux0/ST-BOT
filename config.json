@@ -2,8 +2,8 @@
   "mainThreadId": "",
   "notesMainThreadId": "MANDATORY: Set your main thread ID here. Use the 'tid' command to get your thread ID, then paste it here and restart the bot.",
   "botAccount": {
-    "email": "luxzephyr8@gmail.com",
-    "password": "Darksigmabot1190Jfac@",
+    "email": "",
+    "password": "",
     "twoFactorCode": "",
     "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6.2 Safari/605.1.15",
     "autoUseWhenEmpty": true,
@@ -40,7 +40,9 @@
     "enable": false,
     "ignoreCommand": []
   },
-  "adminBot": ["100084604641691"],
+  "adminBot": [
+    "100084604641691"
+  ],
   "whiteListMode": {
     "enable": false,
     "whiteListIds": [],
@@ -65,7 +67,7 @@
     "expireVerifyCode": 300000,
     "port": 3021,
     "passwordProtection": {
-      "enable": false,
+      "enable": true,
       "password": "",
       "notes": "Enable password protection for dashboard access"
     }
@@ -76,7 +78,7 @@
     "socket": {
       "enable": true,
       "channelName": "uptime",
-      "verifyToken": "stbotkey"
+      "verifyToken": ""
     }
   },
   "updateNotification": {
@@ -251,8 +253,8 @@
     },
     "stfree": {
       "model": "@cf/openai/gpt-oss-120b",
-      "accountId": "5c0a9ed030088152674e7d33fb7476bc",
-      "apiToken": "2shi71LLxWwN8o9eLpXrtB6dl19R_jBtpXjd63Lr",
+      "accountId": "",
+      "apiToken": "",
       "notes": "StFree provider — Cloudflare Workers AI free tier. accountId: your Cloudflare account ID. apiToken: your CF API token with AI permission. Model examples: @cf/openai/gpt-oss-120b, @cf/meta/llama-3.1-8b-instruct, @cf/google/gemma-7b-it."
     },
     "maxToolRounds": 6,

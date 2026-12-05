@@ -29,3 +29,6 @@ scripts/events/data/welcomeAttachment
 
 Fca_Database
 fca-config.json
+# Facebook session cookies and local credentials
+account.txt
+account.txt2

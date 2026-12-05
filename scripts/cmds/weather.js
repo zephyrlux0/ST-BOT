@@ -35,9 +35,6 @@ module.exports = {
 			vi: "{pn} <địa điểm>",
 			en: "{pn} <location>"
 		},
-		envGlobal: {
-			weatherApiKey: "d7e795ae6a0d44aaa8abb1a0a7ac19e4"
-		}
 	},
 
 	langs: {
@@ -56,7 +53,8 @@ module.exports = {
 	},
 
 	onStart: async function ({ args, message, envGlobal, getLang }) {
-		const apikey = envGlobal.weatherApiKey;
+		const apikey = process.env.WEATHER_API_KEY || envGlobal.weatherApiKey;
+		if (!apikey) return message.reply("Weather API is not configured. Set WEATHER_API_KEY in the hosting environment.");
 
 		const area = args.join(" ");
 		if (!area)
@@ -72,14 +70,16 @@ module.exports = {
 			areaName = data.LocalizedName;
 		}
 		catch (err) {
-			return message.reply(getLang("error", err.response.data.Message));
+			const reason = err.response?.data?.Message || err.message || "Unknown error";
+			return message.reply(getLang("error", reason));
 		}
 
 		try {
-			dataWeather = (await axios.get(`http://api.accuweather.com/forecasts/v1/daily/10day/${areaKey}?apikey=${apikey}&details=true&language=vi`)).data;
+			dataWeather = (await axios.get(`https://api.accuweather.com/forecasts/v1/daily/10day/${areaKey}?apikey=${apikey}&details=true&language=vi`)).data;
 		}
 		catch (err) {
-			return message.reply(`❌ Đã xảy ra lỗi: ${err.response.data.Message}`);
+			const reason = err.response?.data?.Message || err.message || "Unknown error";
+			return message.reply(`❌ Đã xảy ra lỗi: ${reason}`);
 		}
 
 		const dataWeatherDaily = dataWeather.DailyForecasts;
