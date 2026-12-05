@@ -70,14 +70,16 @@ module.exports = {
 			areaName = data.LocalizedName;
 		}
 		catch (err) {
-			return message.reply(getLang("error", err.response.data.Message));
+			const reason = err.response?.data?.Message || err.message || "Unknown error";
+			return message.reply(getLang("error", reason));
 		}
 
 		try {
-			dataWeather = (await axios.get(`http://api.accuweather.com/forecasts/v1/daily/10day/${areaKey}?apikey=${apikey}&details=true&language=vi`)).data;
+			dataWeather = (await axios.get(`https://api.accuweather.com/forecasts/v1/daily/10day/${areaKey}?apikey=${apikey}&details=true&language=vi`)).data;
 		}
 		catch (err) {
-			return message.reply(`❌ Đã xảy ra lỗi: ${err.response.data.Message}`);
+			const reason = err.response?.data?.Message || err.message || "Unknown error";
+			return message.reply(`❌ Đã xảy ra lỗi: ${reason}`);
 		}
 
 		const dataWeatherDaily = dataWeather.DailyForecasts;
