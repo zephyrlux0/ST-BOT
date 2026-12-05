@@ -9,6 +9,7 @@ const bodyParser = require("body-parser");
 const cookieParser = require("cookie-parser");
 const http = require("http");
 const { execSync } = require('child_process');
+const crypto = require('crypto');
 const server = http.createServer(app);
 
 // ————————————————— LIVE CONSOLE STREAM ————————————————— //
@@ -203,20 +204,31 @@ module.exports = async (api) => {
         app.use(bodyParser.urlencoded({ extended: true }));
         app.use(cookieParser());
 
-        // Add express-session for password protection
+        // Dashboard sessions: configure stable secrets in the hosting environment.
         const session = require('express-session');
+        app.set("trust proxy", 1);
+        const sessionSecret = process.env.DASHBOARD_SESSION_SECRET || crypto.randomBytes(48).toString("hex");
+        if (!process.env.DASHBOARD_SESSION_SECRET) {
+                console.warn("[DASHBOARD] DASHBOARD_SESSION_SECRET is unset; sessions will be invalidated on restart.");
+        }
         app.use(session({
-                secret: 'dashboard-session-secret',
+                name: "stbot.sid",
+                secret: sessionSecret,
                 resave: false,
-                saveUninitialized: true,
-                cookie: { secure: false, maxAge: 24 * 60 * 60 * 1000 } // 24 hours
+                saveUninitialized: false,
+                cookie: {
+                        httpOnly: true,
+                        sameSite: "strict",
+                        secure: process.env.NODE_ENV === "production",
+                        maxAge: 24 * 60 * 60 * 1000
+                }
         }));
 
         // public folder 
         app.use("/css", express.static(`${__dirname}/css`));
         app.use("/js", express.static(`${__dirname}/js`));
         app.use("/images", express.static(`${__dirname}/images`));
-        app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 
         app.use(fileUpload());
 
@@ -240,23 +252,21 @@ module.exports = async (api) => {
 
         const passwordAuth = require("./middleware/passwordAuth")(config);
 
-        // Apply password protection middleware with better API endpoint handling
+        // Keep only non-sensitive health/status and static assets public.
+        // Every dashboard API and uploaded file requires an authenticated session.
         app.use((req, res, next) => {
-                // Skip password protection for API endpoints and static assets
-                const skipAuth = req.path.startsWith('/api/') || 
-                                                                                req.path.startsWith('/stats') || 
-                                                                                req.path.startsWith('/system-info') ||
-                                                                                req.path.startsWith('/uptime') ||
-                                                                                req.path.startsWith('/css/') ||
-                                                                                req.path.startsWith('/js/') ||
-                                                                                req.path.startsWith('/images/');
+                const skipAuth = req.path.startsWith('/stats') ||
+                        req.path.startsWith('/system-info') ||
+                        req.path.startsWith('/uptime') ||
+                        req.path.startsWith('/css/') ||
+                        req.path.startsWith('/js/') ||
+                        req.path.startsWith('/images/');
 
-                if (skipAuth) {
-                        return next();
-                }
-
+                if (skipAuth) return next();
                 return passwordAuth(req, res, next);
         });
+        app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+        app.use('/api', createLimiter(60 * 1000, 60));
 
         // Add dashboard route
         app.get("/dashboard", async (req, res) => {
