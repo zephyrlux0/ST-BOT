@@ -15,12 +15,12 @@ const DEFAULT_CONFIG = {
   provider: "openrouter",
   openrouter: {
     apiKey: "",
-    model: "google/gemini-2.5-flash",
+    model: "deepseek/deepseek-v4.1-flash-1017",
     siteUrl: "https://github.com/sheikhtamimlover/ST-BOT",
     title: "STAI",
     temperature: 0.45,
     maxTokens: 4000,
-    reasoningEffort: "medium"
+    reasoningEnabled: true
   },
   groq: {
     apiKey: "",
@@ -681,16 +681,17 @@ class STAgent {
     const pc = this.getProviderConfig();
     const apiKey = pc.apiKey || this.config.apiKey || process.env.OPENROUTER_API_KEY;
     if (!apiKey) throw new Error("OpenRouter API key missing. Set config.stai.openrouter.apiKey or OPENROUTER_API_KEY.");
+
     const response = await axios.post(
       "https://openrouter.ai/api/v1/chat/completions",
       {
-        model: options.model || pc.model || "google/gemini-2.5-flash",
+        model: options.model || pc.model || "deepseek/deepseek-v4.1-flash-1017",
         messages,
         temperature: options.temperature ?? pc.temperature ?? 0.45,
         max_completion_tokens: options.maxTokens || pc.maxTokens || 4000,
         top_p: 1,
-        stream: true,
-        reasoning_effort: options.reasoningEffort || pc.reasoningEffort || "medium",
+        stream: false,
+        ...(pc.reasoningEnabled === false ? {} : { reasoning: { enabled: true } }),
         stop: null
       },
       {
@@ -700,33 +701,19 @@ class STAgent {
           "Content-Type": "application/json",
           "HTTP-Referer": pc.siteUrl || "https://github.com/sheikhtamimlover/ST-BOT",
           "X-Title": pc.title || "STAI"
-        },
-        responseType: "stream"
+        }
       }
     );
 
-    return new Promise((resolve, reject) => {
-      let collected = "";
-      response.data.on("data", (chunk) => {
-        const text = chunk.toString();
-        const lines = text.split("\n");
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const data = line.replace("data: ", "").trim();
-          if (data === "[DONE]") continue;
-          try {
-            const json = JSON.parse(data);
-            const delta = json.choices?.[0]?.delta?.content;
-            if (delta) collected += delta;
-          } catch (_) {}
-        }
-      });
-      response.data.on("end", () => {
-        if (!collected) return reject(new Error("OpenRouter returned an empty response"));
-        resolve(collected);
-      });
-      response.data.on("error", reject);
-    });
+    const assistant = response.data?.choices?.[0]?.message;
+    const content = assistant?.content;
+    if (typeof content !== "string" || !content.trim()) {
+      throw new Error("OpenRouter returned an empty or unsupported assistant response");
+    }
+
+    // Keep OpenRouter's opaque reasoning payload intact for the next turn.
+    this.lastOpenRouterReasoningDetails = assistant.reasoning_details;
+    return content;
   }
 
   async callGroq(messages, options = {}) {
@@ -1264,22 +1251,31 @@ class STAgent {
     let finalText = null;
     for (let round = 0; round < this.config.maxToolRounds; round++) {
       const content = await this.callProvider(messages);
+      const reasoningDetails = this.config.provider === "openrouter" &&
+        this.getProviderConfig().reasoningEnabled !== false
+        ? this.lastOpenRouterReasoningDetails
+        : undefined;
+      const assistantTurn = (text) => ({
+        role: "assistant",
+        content: text,
+        ...(reasoningDetails !== undefined ? { reasoning_details: reasoningDetails } : {})
+      });
       const action = parseJsonObject(content);
 
       if (!action || !action.tool) {
         finalText = stripThinkBlocks(content);
-        messages.push({ role: "assistant", content: finalText });
+        messages.push(assistantTurn(finalText));
         break;
       }
 
       if (action.tool === "final") {
         finalText = String(action.text || "").trim() || stripThinkBlocks(content);
-        messages.push({ role: "assistant", content: finalText });
+        messages.push(assistantTurn(finalText));
         break;
       }
 
       const toolResult = await this.executeTool(action);
-      messages.push({ role: "assistant", content: JSON.stringify(action) });
+      messages.push(assistantTurn(JSON.stringify(action)));
       messages.push({
         role: "user",
         content: `[Tool:${action.tool}] result:\n${truncate(JSON.stringify(toolResult, null, 2), 12000)}`
@@ -1306,14 +1302,26 @@ class STAgent {
     return history
       .filter(item => item && typeof item.content === "string" && ["user", "assistant"].includes(item.role))
       .slice(-8)
-      .map(item => ({ role: item.role, content: truncate(item.content, 3000) }));
+      .map(item => ({
+        role: item.role,
+        content: truncate(item.content, 3000),
+        ...(item.role === "assistant" && Array.isArray(item.reasoning_details)
+          ? { reasoning_details: item.reasoning_details }
+          : {})
+      }));
   }
 
   historyForReply(messages, finalText) {
     const textMessages = messages
       .filter(m => typeof m.content === "string" && ["user", "assistant"].includes(m.role))
       .slice(-8)
-      .map(m => ({ role: m.role, content: truncate(m.content, 3000) }));
+      .map(m => ({
+        role: m.role,
+        content: truncate(m.content, 3000),
+        ...(m.role === "assistant" && Array.isArray(m.reasoning_details)
+          ? { reasoning_details: m.reasoning_details }
+          : {})
+      }));
     if (finalText) textMessages.push({ role: "assistant", content: truncate(finalText, 3000) });
     return textMessages.slice(-8);
   }
