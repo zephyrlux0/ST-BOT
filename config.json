@@ -28,7 +28,7 @@
   },
   "antiInbox": true,
   "nickNameBot": "DarkSigma",
-  "prefix": "/",
+  "prefix": ".",
   "usePrefix": {
     "enable": true,
     "adminUsePrefix": {
