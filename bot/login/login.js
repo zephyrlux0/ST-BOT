@@ -17,7 +17,8 @@ const config = require(`${process.cwd()}/config.json`);
 const login = require(`stfca`);
 if (!global.GoatBot) global.GoatBot = {};
 const qr = new (defaultRequire("qrcode-reader"));
-const Canvas = defaultRequire("canvas");
+// Load canvas only when QR-image based 2FA is explicitly used.
+// Cookie/appState login does not require this native module.
 const https = defaultRequire("https");
 
 async function getName(userID) {
@@ -213,6 +214,7 @@ async function input(prompt, isPassword = false) {
 }
 
 qr.readQrCode = async function (filePath) {
+  const Canvas = defaultRequire("canvas");
   const image = await Canvas.loadImage(filePath);
   const canvas = Canvas.createCanvas(image.width, image.height);
   const ctx = canvas.getContext("2d");
